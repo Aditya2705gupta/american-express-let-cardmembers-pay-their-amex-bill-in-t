@@ -2,28 +2,193 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Let cardmembers pay their Amex bill in two taps inside the app, no card number re-entry</title>
+  <title>More cardmembers finish paying their bill when payment stays inside the app</title>
   <style>
     @page { margin: 18mm; }
-    body { font: 11pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 22pt; margin: 0 0 4px; }
-    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 24px 0 6px; }
-    .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
-    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; }
+    body { font: 11pt/1.55 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 22pt; margin: 0 0 4px; line-height: 1.2; }
+    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 26px 0 6px; }
+    h3 { font: 600 11pt Helvetica, Arial, sans-serif; margin: 16px 0 4px; }
+    .sub, .note, figcaption { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
+    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; margin: 8px 0; }
     th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+    td.r, th.r { text-align: right; }
     img { max-width: 100%; }
+    figure { margin: 12px 0; break-inside: avoid; }
+    blockquote { margin: 8px 0 8px 16px; padding-left: 10px; border-left: 3px solid #ccc; color: #444; }
+    .headline { font: 600 12pt Helvetica, Arial, sans-serif; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; padding: 8px 0; margin: 14px 0; }
+    .page { break-before: page; }
+    a { color: #1a4d8c; }
   </style>
 </head>
 <body>
-  <h1>Let cardmembers pay their Amex bill in two taps inside the app, no card number re-entry</h1>
-  <p class="sub">An independent project on American Express by Aditya Gupta, NSUT. Synthetic data.</p>
-  <h2>Problem</h2><p>REPLACE: problem and public evidence.</p>
-  <h2>The customer</h2><p>REPLACE: who feels it, where in their journey, real quotes.</p>
-  <h2>Product thinking</h2><p>REPLACE: why this first, success and guardrail metrics, smallest version, trade-off.</p>
-  <h2>Approach</h2><p>REPLACE: data, SQL, model, prototype.</p>
-  <h2>Findings</h2><p>REPLACE: numbers from the code, with a table or chart.</p>
-  <h2>Recommendation</h2><p>REPLACE: what to change, who owns it, expected impact, how to test it.</p>
-  <h2>How I used AI</h2><p>REPLACE: what Claude generated, what was checked by hand, one correction.</p>
-  <p class="note">Not affiliated with or endorsed by American Express.</p>
+  <h1>More cardmembers finish paying their bill when payment stays inside the app</h1>
+  <p class="sub">An independent project on American Express by Aditya Gupta, B.Tech, NSUT. December 2026.
+    Synthetic data shaped to public facts: findings are illustrative, not the company's real numbers.</p>
+  <p class="headline">On the synthetic data, 57.9% of in-app pay attempts finish today. Without the web redirect,
+    the second login and card number re-entry, the estimate is 84.6%: +26.7 percentage points.</p>
+
+  <h2>Problem</h2>
+  <p>In the Amex India app, tapping Pay sends the cardmember to a web page, asks them to log in again and to
+    type the full card number, sometimes twice, plus the amount. Only about a dozen recent Play Store reviews
+    were readable for this project; about six of them complained about this, the top theme in that sample
+    (<a href="https://play.google.com/store/apps/details?id=com.americanexpress.android.acctsvcs.in&hl=en_IE">Play Store</a>,
+    <a href="https://www.AppBrain.com/app/amex-india/com.americanexpress.android.acctsvcs.in">AppBrain</a>).
+    The app is rated 4.5-4.6 with about 26,000 reviews and over a million downloads, so this is a sore spot
+    in an app people otherwise rate well.</p>
+  <p>November 2026 made it worse. Amex India completed a platform upgrade on 15 November; parts of the app and
+    website were offline from 11 to 18 November, and cardmembers then reported login failures, missing OTPs and
+    payments not reflecting
+    (<a href="https://www.americanexpress.com/en-in/support/digital/consumer-experience-updates/">Amex India</a>,
+    <a href="https://www.creditcardranker.com/blog/american-express-india-platform-upgrade-november-2026">CreditCardRanker</a>).
+    With 1.31 million cards in force in India and the highest spend per card of any issuer, Rs 47,516 a month
+    (<a href="https://blog.monzy.co/credit-card-issuers-india/credit-card-issuers-india">RBI data via Monzy</a>),
+    the monthly bill is a large payment that people want to get right.</p>
+
+  <h2>The customer</h2>
+  <p>A cardmember who is already logged in to the app and wants to pay this month's bill. Their journey today:
+    they see the amount due and tap Pay; a web page opens outside the app; they log in again with user ID,
+    password and OTP; they type all 15 digits of a card number that the app does not show, so they fetch the
+    physical card; they type the amount and submit; and they get no status for when the payment will show.
+    If it does not show quickly, they worry about a late fee, pay again or call support.</p>
+  <blockquote>"You can't pay credit card bill from app (need to enter credit card details, which are again not
+    available on app)." Play Store review, 15 May 2026</blockquote>
+  <blockquote>"When trying to pay credit card bills, it redirects to a web page where I'm required to log in
+    again—this extra step is unnecessary and frustrating." Play Store review, 23 June 2025</blockquote>
+  <p>Inside the company, this belongs to the India consumer digital and servicing team, which owns the app
+    journey, and the payments team, which owns whether a bill payment completes and posts.</p>
+
+  <h2>Product thinking</h2>
+  <p><b>Why this first.</b> Paying the bill is the one task every cardmember does every month, missing it costs
+    them money, and it is the top complaint in the review sample. The fix removes steps for someone who is
+    already logged in; it needs no new product.</p>
+  <p><b>Success metric.</b> Share of in-app pay attempts that end in a confirmed payment. <b>Guardrail.</b>
+    Failed and duplicate payments must not rise. <b>Smallest version.</b> One screen: the outstanding amount
+    pre-filled (total or minimum due), the cardmember's own card masked, one Pay button, then an in-app
+    confirmation with posting status. <b>Trade-off.</b> UPI, which reviewers also ask for, waits for version 2:
+    it is a second payment rail with its own failures, while the saved-card flow fixes the steps that lose the
+    most people.</p>
+
+  <h2 class="page">Approach</h2>
+  <h3>Data</h3>
+  <p>A Python generator with a fixed seed creates 4,000 synthetic cardmembers, 12,000 monthly statements
+    (September to November 2026) and 10,593 in-app pay attempts (plus 55 duplicate payments).
+    Each attempt walks through today's seven steps and stops at the last one it passes. Pass rates are
+    assumptions, set so that about 58% of attempts finish, in line with roughly half of the sampled reviews
+    complaining. Two public facts shape the November data: the second login fails far more often from 11 to
+    18 November, and payments made 12 to 16 November take about 36 hours to reflect instead of about 3.</p>
+  <table>
+    <tr><th>Table</th><th>Grain</th><th class="r">Rows</th></tr>
+    <tr><td>cardmembers</td><td>one per cardmember: card, city, device, tenure</td><td class="r">4,000</td></tr>
+    <tr><td>statements</td><td>one per monthly bill: amount, due date, when and where it was paid, late flag</td><td class="r">12,000</td></tr>
+    <tr><td>pay_attempts</td><td>one per in-app attempt: last step reached, outcome, posting hours, duplicate, support contact</td><td class="r">10,648</td></tr>
+    <tr><td>flow_steps</td><td>the seven steps of today's flow and whether the in-app flow keeps them</td><td class="r">7</td></tr>
+  </table>
+  <h3>SQL</h3>
+  <p>Eight named Postgres queries run on Neon: the step funnel (LAG and FIRST_VALUE for step and overall
+    conversion), drop-off ranked by device (RANK), weekly completion and login pass rate, first-attempt
+    cohorts (ROW_NUMBER), attempts until paid with a cumulative share, daily posting delay
+    (PERCENTILE_CONT) and duplicates, support contacts per 1,000 bills, and late bills with a running total
+    per cycle.</p>
+  <h3>Lift estimate</h3>
+  <p>The in-app flow keeps three steps (tap Pay, submit, confirmed) and removes four (web page, second login,
+    card number, amount). Today, attempts pass those four steps 62.0% of the time. The estimate assumes the new
+    screen still keeps a share of that loss (default 25%), because it still needs a live session and can still
+    fail, and that submit and confirm keep today's pass rates:</p>
+  <p style="font-family:Menlo,monospace;font-size:9.5pt">in-app completion = (1 - residual x (1 - pass rate of removed steps)) x pass(submit) x pass(confirm)</p>
+  <p>Rupee impact per 1,000 payers multiplies the extra payers who finish on the first try by the gap in late
+    bills and support contacts between bills whose first attempt paid and bills whose did not, then by an
+    assumed late fee (Rs 1,000) and cost per contact (Rs 150). Neither is an Amex figure.</p>
+
+  <h2 class="page">Findings</h2>
+  <figure><img src="funnel.png" alt="Funnel: out of 1,000 attempts, 950 load the page, 754 pass the login, 636 enter the card, 620 the amount, 604 submit, 579 are confirmed">
+    <figcaption>Today's funnel per 1,000 attempts. Light bars are the steps the in-app flow removes.</figcaption></figure>
+  <table>
+    <tr><th>Step today</th><th class="r">Attempts reaching it</th><th class="r">Lost here</th><th class="r">% of previous</th></tr>
+    <tr><td>Tap Pay in app</td><td class="r">10,593</td><td class="r"></td><td class="r"></td></tr>
+    <tr><td>Web page loads</td><td class="r">10,063</td><td class="r">530</td><td class="r">95.0</td></tr>
+    <tr><td>Log in again</td><td class="r">7,982</td><td class="r">2,081</td><td class="r">79.3</td></tr>
+    <tr><td>Enter card number</td><td class="r">6,736</td><td class="r">1,246</td><td class="r">84.4</td></tr>
+    <tr><td>Enter amount</td><td class="r">6,563</td><td class="r">173</td><td class="r">97.4</td></tr>
+    <tr><td>Submit payment</td><td class="r">6,400</td><td class="r">163</td><td class="r">97.5</td></tr>
+    <tr><td>Payment confirmed</td><td class="r">6,135</td><td class="r">265</td><td class="r">95.9</td></tr>
+  </table>
+  <ol>
+    <li><b>57.9% of pay attempts finish.</b> The second login loses 2,081 attempts, 19.6% of all starts, and is
+      the largest leak on both Android (19.6%) and iOS (19.7%). Card number entry is next, worse on Android
+      (12.8% of starts) than iOS (9.4%). The four removed steps lose 38% of everyone who taps Pay.</li>
+    <li><b>The migration week cut completion to 43.6%</b>, from 60.3% in other weeks. In the week of 9 November,
+      60.9% of attempts got past the second login, against 80-85% in September and October.</li>
+    <li><b>A failed first attempt is costly.</b> Of the bills whose first attempt did not pay, 30.4% end up late
+      (4.9% when it did), 53.6% are paid outside the app and 14.1% are still unpaid. Those bills need 1.59
+      attempts on average; 82.1% of bills paid in the app are paid on the first try.</li>
+    <li><b>Support load follows failure:</b> 128.4 contacts per 1,000 bills not paid in the app, against 48.2.</li>
+    <li><b>Slow posting causes duplicates.</b> On 12-16 November the median payment took 34-37 hours to reflect;
+      duplicate payments ran at 98.7 per 1,000 payments, against 1.4 on other days.</li>
+  </ol>
+
+  <h3>Estimated lift by segment (residual loss 25%)</h3>
+  <table>
+    <tr><th>Cardmembers</th><th class="r">Attempts</th><th class="r">Today</th><th class="r">Pay in app</th><th class="r">Lift</th></tr>
+    <tr><td>All</td><td class="r">10,593</td><td class="r">57.9%</td><td class="r">84.6%</td><td class="r">+26.7 pp</td></tr>
+    <tr><td>Android</td><td class="r">7,427</td><td class="r">57.1%</td><td class="r">84.5%</td><td class="r">+27.4 pp</td></tr>
+    <tr><td>iOS</td><td class="r">3,166</td><td class="r">59.9%</td><td class="r">84.8%</td><td class="r">+24.9 pp</td></tr>
+    <tr><td>Migration week (11-18 Nov)</td><td class="r">1,494</td><td class="r">43.6%</td><td class="r">81.2%</td><td class="r">+37.7 pp</td></tr>
+    <tr><td>Other weeks</td><td class="r">9,099</td><td class="r">60.3%</td><td class="r">85.1%</td><td class="r">+24.9 pp</td></tr>
+  </table>
+  <p>The lift depends most on the residual-loss assumption: +35.6 pp if the new screen loses nothing the old
+    steps lost, +17.8 pp at 50%, +8.9 pp at 75%. Even the cautious end is a large gain for a monthly task.</p>
+
+  <h2 class="page">Impact</h2>
+  <p>Per 1,000 cardmembers who tap Pay, the default estimate means 267 more finish on the first try, about 68
+    fewer late bills and 28 fewer payment-related support contacts. At the assumed Rs 1,000 late fee and
+    Rs 150 per contact, that is <b>Rs 72,230 per 1,000 payers per billing cycle</b> in fees cardmembers do not
+    pay and contacts the support team does not handle. The late-bill gap compares bills by first-attempt
+    outcome, so part of it may come from who the cardmembers are rather than the flow; treat this as an upper
+    bound.</p>
+
+  <h2>Prototype</h2>
+  <p>A one-screen clickable mock (static HTML) puts the two journeys side by side with the sizing. On the left,
+    a phone mock toggles between today's seven-screen redirect and the proposed two-tap flow; a meter under it
+    shows how many of 1,000 cardmembers are still there at each screen. On the right, a segment picker, the
+    residual-loss slider and the two rupee assumptions recompute the lift, late bills, contacts and rupees.</p>
+  <figure><img src="desktop.png" alt="Prototype at desktop width: phone mock of the redirect flow next to the sizing panel">
+    <figcaption>The prototype at desktop width on first visit: the intro card sits over today's flow and the sizing panel.</figcaption></figure>
+
+  <h2 class="page">Recommendation</h2>
+  <ol>
+    <li><b>Replace the redirect with a one-screen in-app pay flow for logged-in cardmembers.</b> Owner: India
+      consumer digital and servicing product team, with payments. Expected impact: +26.7 pp completion in this
+      model (+8.9 to +35.6 pp across residual-loss assumptions).</li>
+    <li><b>Show posting status after every payment.</b> Owner: payments team. Expected impact: fewer duplicate
+      payments and "has my payment gone through" contacts, the guardrail that spiked on 12-16 November.</li>
+    <li><b>Until the new flow ships, pre-fill the card number on the web page for app sessions.</b> Owner:
+      payments team. It removes the second-largest leak (11.8% of starts). Test it in shadow mode first by
+      comparing the card-entry pass rate.</li>
+  </ol>
+  <h3>How to test it</h3>
+  <p>A 50/50 A/B test of cardmembers on the Pay screen: new flow against the current redirect. Primary metric:
+    completion rate. Secondary: payment-related support contacts. Guardrail: failed and duplicate payments.
+    To detect a 3 pp lift at alpha 0.05 and 80% power needs 4,205 attempts per arm; at this dataset's synthetic
+    volume of 115 attempts a day that is 74 days, and far less at real volume. Ship if completion rises by at
+    least 3 pp and duplicates do not rise. Next to test: UPI as a second option on the same screen.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>Synthetic data. Step pass rates, the late fee and the support cost are assumptions; real numbers will differ.</li>
+    <li>The review evidence is a sample of about 12 readable reviews, not the full set.</li>
+    <li>The lift assumes submit and confirm keep today's pass rates in the new flow.</li>
+    <li>The rupee impact uses an observed gap that may partly reflect who the cardmembers are; it is an upper bound.</li>
+    <li>Only the saved-card flow is modelled; UPI and auto-debit are out of scope.</li>
+  </ul>
+
+  <h2>How I used AI</h2>
+  <p>Claude (Claude Code) wrote first drafts of the data generator, the SQL, the analysis module, the prototype
+    and this report from my plan. I checked the funnel against the raw CSVs, checked that every number here
+    appears in the output of the analysis or SQL, and checked screenshots of the prototype at desktop and phone width.
+    One correction: the first weekly query measured the login pass rate one step too late, comparing attempts
+    past the card number with attempts past the login, so the November dip did not show. After fixing it to
+    compare attempts past the login with attempts that reached it, the dip appeared (60.9% against 80-85%).</p>
+  <p class="note">Not affiliated with or endorsed by American Express. Code, data and SQL: see the project repository.</p>
 </body>
 </html>

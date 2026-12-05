@@ -1,0 +1,36 @@
+segment,step_no,step_name,attempts,removed_in_new_flow
+All cardmembers,1,Tap Pay in app,10593,0
+All cardmembers,2,Web page loads,10063,1
+All cardmembers,3,Log in again,7982,1
+All cardmembers,4,Enter card number,6736,1
+All cardmembers,5,Enter amount,6563,1
+All cardmembers,6,Submit payment,6400,0
+All cardmembers,7,Payment confirmed,6135,0
+Android,1,Tap Pay in app,7427,0
+Android,2,Web page loads,7044,1
+Android,3,Log in again,5586,1
+Android,4,Enter card number,4637,1
+Android,5,Enter amount,4525,1
+Android,6,Submit payment,4417,0
+Android,7,Payment confirmed,4238,0
+iOS,1,Tap Pay in app,3166,0
+iOS,2,Web page loads,3019,1
+iOS,3,Log in again,2396,1
+iOS,4,Enter card number,2099,1
+iOS,5,Enter amount,2038,1
+iOS,6,Submit payment,1983,0
+iOS,7,Payment confirmed,1897,0
+Migration week (11-18 Nov),1,Tap Pay in app,1494,0
+Migration week (11-18 Nov),2,Web page loads,1418,1
+Migration week (11-18 Nov),3,Log in again,829,1
+Migration week (11-18 Nov),4,Enter card number,708,1
+Migration week (11-18 Nov),5,Enter amount,694,1
+Migration week (11-18 Nov),6,Submit payment,681,0
+Migration week (11-18 Nov),7,Payment confirmed,651,0
+Other weeks,1,Tap Pay in app,9099,0
+Other weeks,2,Web page loads,8645,1
+Other weeks,3,Log in again,7153,1
+Other weeks,4,Enter card number,6028,1
+Other weeks,5,Enter amount,5869,1
+Other weeks,6,Submit payment,5719,0
+Other weeks,7,Payment confirmed,5484,0

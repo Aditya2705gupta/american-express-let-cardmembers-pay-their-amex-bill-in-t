@@ -1,0 +1,8 @@
+step_no,step_name,kept_in_new_flow
+1,Tap Pay in app,1
+2,Web page loads,0
+3,Log in again,0
+4,Enter card number,0
+5,Enter amount,0
+6,Submit payment,1
+7,Payment confirmed,1

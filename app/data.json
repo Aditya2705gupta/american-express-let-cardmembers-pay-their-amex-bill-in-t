@@ -1,0 +1,92 @@
+{
+ "steps": [
+  "Tap Pay in app",
+  "Web page loads",
+  "Log in again",
+  "Enter card number",
+  "Enter amount",
+  "Submit payment",
+  "Payment confirmed"
+ ],
+ "removed": [
+  2,
+  3,
+  4,
+  5
+ ],
+ "segments": {
+  "All cardmembers": [
+   10593,
+   10063,
+   7982,
+   6736,
+   6563,
+   6400,
+   6135
+  ],
+  "Android": [
+   7427,
+   7044,
+   5586,
+   4637,
+   4525,
+   4417,
+   4238
+  ],
+  "iOS": [
+   3166,
+   3019,
+   2396,
+   2099,
+   2038,
+   1983,
+   1897
+  ],
+  "Migration week (11-18 Nov)": [
+   1494,
+   1418,
+   829,
+   708,
+   694,
+   681,
+   651
+  ],
+  "Other weeks": [
+   9099,
+   8645,
+   7153,
+   6028,
+   5869,
+   5719,
+   5484
+  ]
+ },
+ "effects": {
+  "late_gap": 0.2549990656606129,
+  "contact_gap": 0.10538835040923134,
+  "late_paid": 0.04946364719904649,
+  "late_not_paid": 0.3044627128596594
+ },
+ "sample_bill": {
+  "cardmember_id": 1,
+  "amount_due": 36129,
+  "min_due": 1806,
+  "due_date": "2026-11-24",
+  "card_product": "Membership Rewards Credit Card"
+ },
+ "defaults": {
+  "residual": 0.25,
+  "late_fee": 1000,
+  "contact_cost": 150
+ },
+ "duplicates_per_1000": {
+  "slow_posting": 98.7,
+  "other_days": 1.4
+ },
+ "ab": {
+  "mde_pp": 3.0,
+  "per_arm": 4205,
+  "attempts_per_day": 115,
+  "days": 74
+ }
+}
