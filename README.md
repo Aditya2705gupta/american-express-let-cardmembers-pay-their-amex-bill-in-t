@@ -3,7 +3,7 @@
 An independent project on **American Express**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by American Express.
 
-**Live prototype:** {{LIVE_URL}}  |  **Report:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://american-express-let-cardmembers-pa.vercel.app  |  **Report:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data, generated to match public facts. Findings are illustrative, not the company's real numbers.
 
