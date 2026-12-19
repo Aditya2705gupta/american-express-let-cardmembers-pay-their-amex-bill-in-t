@@ -124,16 +124,18 @@ All in [sql/queries.sql](sql/queries.sql), run on Neon Postgres by `helpers.py`.
 
 ## Walkthrough
 
-1. Open the prototype. **Today: web redirect** is selected. Click through the seven screens: bill, web
-   page, log in again, card number, amount, submit, submitted. Under the phone, a meter shows how many of
-   1,000 cardmembers are still there at each screen (1,000 → 579).
-2. Switch to **Proposed: pay in app**. Pick total or minimum due; the button updates to "Pay ₹36,129" or
-   "Pay ₹1,806". Tap it and see the confirmation with posting status. Two taps.
-3. On the right, change **Cardmembers** to the migration week: today's bar drops to 436 of 1,000 and the
-   lift rises to +37.7 pp.
-4. Move **Loss the in-app screen keeps** to see how the lift depends on that assumption, and change the
-   late fee and contact cost to see the rupee figure move.
-5. The table shows today's funnel per 1,000, with the removed steps marked.
+1. Open the prototype. It opens dark (a **Dark theme** switch is in the header) on the **Customer view**,
+   with the Today/Fix flowchart on top. The phone shows **Pay in app**: pick total or minimum due; the button
+   updates to "Pay ₹36,129" or "Pay ₹1,806". Tap it and see the confirmation with posting status. One screen.
+2. Switch the version to **Today's app** and click through the seven screens: bill, web page, log in again,
+   card number, amount, submit, submitted. Next to the phone, a counter shows how many of 1,000 cardmembers
+   are still there at each screen (1,000 → 579).
+3. Flip the switch to the **American Express team view**. Change **Cardmembers** to the migration week:
+   today's bar drops to 436 of 1,000 and the lift rises to +37.7 pp.
+4. Move the share of the removed steps' loss that stays to see how the lift depends on that assumption, and
+   move the late fee and contact cost to see the rupee figure change.
+5. The table shows today's funnel per 1,000, with the steps the fix removes marked. **Check the numbers**
+   links to the SQL lines and CSV files behind every number.
 
 ## Tested with
 

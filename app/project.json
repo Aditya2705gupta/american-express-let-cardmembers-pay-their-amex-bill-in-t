@@ -3,11 +3,18 @@
   "summary": "Paying the bill in the Amex India app sends cardmembers to a web page, a second login and full card number re-entry, the top complaint in sampled Play Store reviews. On synthetic data shaped to those facts, a funnel analysis in SQL and Python sizes where payers drop, and a clickable mock shows a one-screen in-app pay flow. Removing the redirect steps lifts estimated completion from 57.9% to 84.6% (+26.7 pp).",
   "pitch": "I sized the Amex India app's bill-pay redirect on synthetic data: the second login and card re-entry lose a third of payers. A one-screen in-app pay flow could lift completion by about 27 points. Clickable mock included.",
   "headlineMetric": "Estimated bill-pay completion 57.9% → 84.6% (+26.7 pp) without the redirect, re-login and card re-entry",
-  "skills": ["SQL", "Python", "Tableau", "AI prototyping", "Product thinking", "Business analysis"],
+  "skills": [
+    "SQL",
+    "Python",
+    "Tableau",
+    "AI prototyping",
+    "Product thinking",
+    "Business analysis"
+  ],
   "intro": {
     "problem": "Paying the card bill in the app opens a web page, asks you to log in again and to type the full card number.",
     "evidence": "About half of a sample of recent Play Store reviews for the Amex India app complain about this payment redirect.",
     "solution": "A clickable mock of a one-screen in-app pay flow, next to a funnel sizing of how many payers each step loses (synthetic data).",
-    "tryFirst": "Click through Today: web redirect, then Proposed: pay in app, and change Cardmembers to the migration week."
+    "tryFirst": "Tap the blue Pay button on the phone, then switch to Today's app and tap through the 7 screens it replaces. Flip the switch to the American Express team view to change the cardmembers and assumptions."
   }
 }

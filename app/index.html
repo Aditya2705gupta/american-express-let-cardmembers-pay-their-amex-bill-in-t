@@ -1,149 +1,306 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Pay the card bill inside the app: before and after</title>
+  <title>More cardmembers finish paying their bill when payment stays inside the app</title>
   <style>
     :root {
-      --page: #f4f4f2; --panel: #fff; --text: #1d1f22; --text-2: #5a5f66; --line: #dcdcd8;
-      --accent: #0b5cad; --accent-ink: #fff; --muted-bar: #b9bcc2; --dark-bar: #3a4250;
-      --green: #1d7a46; --amber: #8a5a00; --red: #b3261e;
+      --page: #f4f5f7; --panel: #fff; --text: #1c1c1c; --text-2: #5d6168; --line: #e1e3e8;
+      /* customer side: card-app blue on white; team side: neutral slate internal tool */
+      --blue: #006fcf; --blue-ink: #00539b; --blue-bg: #e6f0fa; --navy: #00175a; --accent-ink: #fff;
+      --slate: #2c3440; --slate-bg: #eef1f5; --panel-line: #d5dbe3;
+      --red: #b3261e; --red-bg: #fbeaea; --amber: #8a5300; --amber-bg: #fdf1dc; --green: #1d7a46; --green-bg: #e5f3ea;
+      --howto-bg: #fff8e6; --howto-line: #f0d48a; --track: #e9eaee; --track-off: #c3cad3; --frame: #1c1c1c; --screen: #f6f7f9;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #121316; --panel: #1d1f24; --text: #e8e8ea; --text-2: #a9acb3; --line: #34363d;
+      --blue: #2a8ae6; --blue-ink: #8cc4ff; --blue-bg: #132a42; --slate: #0b0d11; --slate-bg: #17191e; --panel-line: #2b2e35;
+      --red: #ff8a84; --red-bg: #3a1b1c; --amber: #f0c274; --amber-bg: #33280f; --green: #62cc8b; --green-bg: #17301f;
+      --howto-bg: #2f2711; --howto-line: #6b5520; --track: #2a2d33; --track-off: #3a3d45; --frame: #000; --screen: #16181c;
     }
     * { box-sizing: border-box; }
-    body { font: 15px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    body { font: 15px/1.45 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    header, main, footer, .story, .switchbar, .live { max-width: 1120px; margin-left: auto; margin-right: auto; padding: 0 20px; }
     header { display: flex; align-items: center; gap: 12px; padding-top: 22px; }
     h1 { font-size: 21px; margin: 0; flex: 1; }
-    h2 { font-size: 15px; margin: 0 0 10px; }
-    main { display: grid; grid-template-columns: 340px 1fr; gap: 24px; margin-top: 18px; align-items: start; }
-    .btn { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font: 600 14px inherit; font-family: inherit; background: var(--panel); color: var(--text); cursor: pointer; }
-    .btn-pay { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); width: 100%; padding: 12px; font-size: 15px; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    .btn { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font: 600 14px/1.2 inherit; font-family: inherit; background: var(--panel); color: var(--text); cursor: pointer; }
+    .btn-accent { background: var(--blue); border-color: var(--blue); color: var(--accent-ink); }
+    .muted { color: var(--text-2); font-size: 13px; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    footer { color: var(--text-2); font-size: 13px; padding-top: 20px; padding-bottom: 32px; }
+
+    /* flowchart */
+    .story { margin-top: 14px; }
+    .story-in { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .flow-row { display: flex; align-items: center; gap: 12px; }
+    .flow-label { flex: none; width: 52px; font-size: 13px; font-weight: 700; color: var(--red); }
+    .flow-label.fix { color: var(--green); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+    .flow li { position: relative; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--slate-bg); }
+    .flow li + li { margin-left: 22px; }
+    .flow li + li::before { content: "→"; position: absolute; left: -17px; color: var(--text-2); }
+    .flow .bad { background: var(--red-bg); color: var(--red); }
+    .flow .new { background: var(--blue); color: #fff; font-weight: 600; }
+    .flow .good { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    .flow-note { margin: 0; font-size: 13px; color: var(--text-2); }
+
+    /* view and theme switches */
+    .switchbar { margin-top: 18px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; }
+    .viewswitch .side { font-weight: 700; font-size: 15px; color: var(--text-2); cursor: pointer; user-select: none; }
+    .viewswitch .side-c.on { color: var(--blue-ink); }
+    .viewswitch .side-t.on { color: var(--text); }
+    .switch { position: relative; width: 56px; height: 30px; flex: none; border: 0; border-radius: 999px; background: var(--blue); cursor: pointer; padding: 0; }
+    .switch[aria-checked="true"] { background: var(--slate); box-shadow: inset 0 0 0 1px var(--track-off); }
+    .switch .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .switch[aria-checked="true"] .knob { transform: translateX(26px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+    .theme .switch { width: 44px; height: 24px; background: var(--track-off); }
+    .theme .switch .knob { width: 18px; height: 18px; }
+    .theme .switch[aria-checked="true"] { background: var(--blue); box-shadow: none; }
+    .theme .switch[aria-checked="true"] .knob { transform: translateX(20px); }
+    @media (prefers-reduced-motion: no-preference) { .switch, .switch .knob { transition: all .2s; } }
+    .live { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .live b { white-space: nowrap; color: var(--green); }
+    .live-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1fa34a; }
+    @media (prefers-reduced-motion: no-preference) { .live-dot { animation: live 1.6s ease-out infinite; } }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(31,163,74,.5); } 100% { box-shadow: 0 0 0 8px rgba(31,163,74,0); } }
+
+    main { margin-top: 10px; }
+    .side-tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; margin-bottom: 8px; }
+    .cust { background: var(--panel); border: 2px solid var(--blue-bg); border-radius: 16px; padding: 16px; }
+    .cust:not([hidden]) { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+    .cust .side-tag { background: var(--blue-bg); color: var(--blue-ink); }
+    .team { background: var(--slate-bg); border-radius: 16px; padding: 16px; }
+    .team .side-tag { background: var(--line); color: var(--text); }
+    .howto { background: var(--howto-bg); border: 1px solid var(--howto-line); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+    .howto b { display: block; margin-bottom: 2px; }
+    .field { margin-bottom: 14px; }
+    .lbl, legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; padding: 0; display: block; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    select { font: inherit; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); max-width: 100%; }
+    .meter { font-size: 14px; }
+    .meter b { font-size: 22px; font-variant-numeric: tabular-nums; }
+
+    /* segmented control */
+    .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 6px 12px; cursor: pointer; font-size: 14px; border-left: 1px solid var(--line); }
+    .seg label:first-of-type { border-left: 0; }
+    .seg input:checked + label { background: var(--slate); color: #fff; }
+    .cust .seg { border-color: var(--blue-ink); }
+    .cust .seg label { border-left-color: var(--blue-ink); color: var(--blue-ink); font-weight: 600; }
+    .cust .seg input:checked + label { background: var(--blue); color: #fff; }
+    .seg input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: -2px; }
 
     /* phone mock */
-    .toggle { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
-    .toggle button { border: 0; background: var(--panel); padding: 9px 6px; font: 600 13px inherit; font-family: inherit; color: var(--text-2); cursor: pointer; }
-    .toggle button[aria-pressed="true"] { background: var(--text); color: #fff; }
-    .phone { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px 18px; min-height: 420px; display: flex; flex-direction: column; }
-    .bar { font-size: 12px; color: var(--text-2); display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
-    .url { font-family: Menlo, monospace; font-size: 11px; background: var(--page); padding: 4px 6px; border-radius: 4px; margin-bottom: 12px; color: var(--text-2); }
-    .screen { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .phone { border: 8px solid var(--frame); border-radius: 28px; overflow: hidden; background: var(--screen); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+    .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #fff; border-bottom: 1px solid #e6e6e6; color: #5d6168; font-size: 13px; }
+    .app-logo { height: 40px; width: 40px; display: block; border-radius: 4px; }
+    .bar .linkbtn { color: #00539b; }
+    .url { font-family: Menlo, monospace; font-size: 11.5px; background: #fdf1dc; color: #8a5300; padding: 6px 14px; }
+    .screen { min-height: 470px; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
     .screen h3 { font-size: 17px; margin: 0; }
-    .amount { font-size: 28px; font-weight: 700; }
+    .amount { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .sub { color: var(--text-2); font-size: 13px; margin: 0; }
-    label { font-size: 13px; color: var(--text-2); display: block; }
-    .field { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 9px; font: 15px inherit; font-family: inherit; margin-top: 3px; }
-    .choice { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 9px; font-size: 14px; color: var(--text); }
-    .choice span { margin-left: auto; font-weight: 600; }
+    .fake { border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--text-2); background: var(--panel); font-size: 14px; }
+    .fake small { display: block; font-size: 12px; }
+    .choice { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--panel); cursor: pointer; }
+    .choice b { margin-left: auto; font-variant-numeric: tabular-nums; }
     .spacer { flex: 1; }
-    .status { display: grid; gap: 6px; font-size: 14px; }
+    .wide { width: 100%; padding: 12px; border-radius: 10px; font-size: 15px; }
+    @media (prefers-reduced-motion: no-preference) { .pulse { animation: nudge 1.6s ease-in-out infinite; } }
+    @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,111,207,.45); } 50% { box-shadow: 0 0 0 6px rgba(0,111,207,0); } }
+    .status { display: grid; gap: 8px; }
     .status div { display: flex; gap: 8px; align-items: center; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--track-off); flex: none; }
     .dot.done { background: var(--green); border-color: var(--green); }
     .dot.wait { border-color: var(--amber); }
-    .meter { margin-top: 12px; font-size: 13px; color: var(--text-2); }
-    .meter-track { height: 6px; background: var(--page); border-radius: 3px; margin-top: 4px; }
-    .meter-fill { height: 6px; background: var(--dark-bar); border-radius: 3px; }
-    .step-no { font-size: 12px; color: var(--text-2); }
-    .restart { margin-top: 8px; width: 100%; }
+    .okbox { background: var(--green-bg); color: var(--green); border-radius: 10px; padding: 10px 12px; }
+    .stuck { background: var(--red-bg); color: var(--red); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .linkbtn { background: none; border: 0; padding: 0; color: var(--text-2); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; }
 
-    /* sizing panel */
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
-    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 16px; }
-    .controls select, .controls input[type=number] { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 7px; font: 14px inherit; font-family: inherit; background: var(--panel); margin-top: 3px; }
-    .controls input[type=range] { width: 100%; margin-top: 8px; accent-color: var(--text); }
-    .compare { display: grid; grid-template-columns: 110px 1fr 48px; gap: 8px 10px; align-items: center; font-size: 14px; }
-    .track { height: 16px; background: var(--page); border-radius: 3px; }
-    .fill { height: 16px; border-radius: 0 3px 3px 0; }
-    .num { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; }
-    .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-    .kpi span { font-size: 12px; color: var(--text-2); }
-    table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
-    th { color: var(--text-2); font-weight: 600; }
-    td.r, th.r { text-align: right; }
+    /* team view */
+    .team .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+    .team .panel + .panel { margin-top: 16px; }
+    .panel-bar { background: var(--slate); color: #fff; padding: 10px 18px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; }
+    .panel-bar span { font-weight: 400; opacity: .75; }
+    .panel-body { padding: 18px; }
+    .src-note { margin: 0 0 14px; padding: 8px 10px; background: var(--amber-bg); color: var(--amber); border-radius: 6px; font-size: 13px; }
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin-bottom: 16px; }
+    input[type=range] { width: 100%; accent-color: var(--text-2); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat { padding: 12px 10px 12px 0; min-height: 78px; }
+    .stat + .stat { padding-left: 10px; border-left: 1px solid var(--line); }
+    .stat b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 12.5px; color: var(--text-2); }
+    .compare { display: grid; gap: 6px; margin-top: 16px; font-size: 14px; }
+    .row { display: grid; grid-template-columns: 200px 1fr 56px; gap: 10px; align-items: center; }
+    .track { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
+    .fill { height: 100%; background: var(--text-2); } .fill.ok { background: var(--blue); }
+    @media (prefers-reduced-motion: no-preference) { .fill { transition: width .25s; } }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--text-2); font-weight: 600; font-size: 13px; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     tr.removed td { color: var(--text-2); }
-    .tag { white-space: nowrap; font-size: 11px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
-    .guard { font-size: 13px; color: var(--text-2); margin-top: 14px; }
-    footer { color: var(--text-2); font-size: 13px; padding: 24px 20px 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+    .tag { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; margin-left: 6px; background: var(--blue-bg); color: var(--blue-ink); white-space: nowrap; }
+    .tablewrap { overflow-x: auto; }
+    .verify p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+    .verify ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    .verify li { margin-bottom: 4px; }
+    .verify a { color: var(--blue-ink); font-weight: 600; }
+
+    dialog { background: var(--panel); color: var(--text); border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
     dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    @media (max-width: 800px) {
-      main { grid-template-columns: 1fr; }
-      .phone-col { max-width: 380px; width: 100%; margin: 0 auto; }
-      .kpis { grid-template-columns: repeat(2, 1fr); }
+
+    @media (max-width: 860px) {
+      .cust:not([hidden]) { grid-template-columns: 1fr; }
+      .controls { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; }
+      .stat, .stat + .stat { padding: 10px 8px; border-left: 0; border-top: 1px solid var(--line); }
     }
-    @media (prefers-reduced-motion: no-preference) { .meter-fill, .fill { transition: width .25s; } }
+    @media (max-width: 600px) {
+      header { flex-wrap: wrap; } header h1 { flex-basis: 100%; } .theme { margin-right: auto; }
+      .flow-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .viewswitch { gap: 8px; padding: 8px 12px; } .viewswitch .side { font-size: 14px; }
+      .row { grid-template-columns: 1fr 52px; } .row .track { grid-column: 1 / -1; grid-row: 2; }
+      .cust, .team { padding: 12px; }
+      .phone { border-width: 6px; }
+    }
   </style>
+  <script>
+    // Theme before paint, so a light-theme visitor never sees a dark flash.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+  </script>
 </head>
 <body>
   <header>
-    <h1>Pay the card bill inside the app: before and after</h1>
+    <h1>More cardmembers finish paying their bill when payment stays inside the app</h1>
+    <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
     <button class="btn" id="about">About</button>
   </header>
-  <main>
-    <section class="phone-col" aria-label="Pay flow mock">
-      <div class="toggle" role="group" aria-label="Flow">
-        <button id="t-today" aria-pressed="true">Today: web redirect</button>
-        <button id="t-new" aria-pressed="false">Proposed: pay in app</button>
+
+  <section class="story" aria-label="The problem and the fix">
+    <div class="story-in">
+      <div class="flow-row">
+        <span class="flow-label">Today</span>
+        <ol class="flow">
+          <li>Tap Pay bill</li><li>Web page opens</li><li class="bad">Log in again</li><li class="bad">Type the 15-digit card number</li><li>Enter amount</li><li class="bad" id="flow-lost">Many never finish</li>
+        </ol>
       </div>
-      <div class="phone">
-        <div class="bar"><span id="bar-left">Card app</span><span id="step-no" class="step-no"></span></div>
-        <div id="screen" class="screen" aria-live="polite"></div>
+      <div class="flow-row">
+        <span class="flow-label fix">Fix</span>
+        <ol class="flow">
+          <li>Tap Pay bill</li><li class="new">One screen: amount and saved bank</li><li class="good" id="flow-won">Paid, with a status</li>
+        </ol>
+      </div>
+      <p class="flow-note">Based on Play Store reviews of the Amex India app, where the payment redirect is the top complaint.</p>
+    </div>
+  </section>
+
+  <div class="switchbar">
+    <div class="viewswitch">
+      <span class="side side-c on" data-view="cust">Customer view</span>
+      <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the American Express team view"><span class="knob"></span></button>
+      <span class="side side-t" data-view="team">American Express team view</span>
+    </div>
+  </div>
+  <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Pay the bill inside the phone.</span></p>
+
+  <main>
+    <section class="cust" id="cust" aria-labelledby="cust-title">
+      <div>
+        <span class="side-tag">Customer view</span>
+        <h2 id="cust-title">Paying this month's card bill</h2>
+        <div class="howto" id="howto"><b>How to try it</b><span id="howto-text"></span></div>
+        <div class="field">
+          <span class="lbl" id="mode-lbl">Version</span>
+          <div class="seg" role="radiogroup" aria-labelledby="mode-lbl">
+            <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's app</label>
+            <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">Pay in app</label>
+          </div>
+        </div>
         <div class="meter" id="meter"></div>
       </div>
-      <button class="btn restart" id="restart">Start again</button>
+      <div class="phone">
+        <div class="bar"><img class="app-logo" src="logo.png" alt="American Express" width="40" height="40"><span id="bar-right"></span><button class="linkbtn" id="restart">Start over</button></div>
+        <div id="urlbar"></div>
+        <div class="screen" id="screen" aria-live="polite"></div>
+      </div>
     </section>
 
-    <section class="panel" aria-labelledby="size-title">
-      <h2 id="size-title">Out of 1,000 cardmembers who tap Pay, how many finish paying</h2>
-      <div class="controls">
-        <div><label for="seg">Cardmembers</label><select id="seg"></select></div>
-        <div><label for="res">Loss the in-app screen keeps: <b id="res-out"></b></label><input id="res" type="range" min="0" max="100" step="5"></div>
-        <div><label for="fee">Late fee per bill (₹, assumed)</label><input id="fee" type="number" min="0" step="50"></div>
-        <div><label for="cost">Cost per support contact (₹, assumed)</label><input id="cost" type="number" min="0" step="10"></div>
+    <section class="team" id="team" aria-labelledby="size-title" hidden>
+      <span class="side-tag">American Express team view</span>
+      <div class="panel">
+        <div class="panel-bar">Bill-pay funnel and sizing <span>internal</span></div>
+        <div class="panel-body">
+          <h2 id="size-title">Out of 1,000 cardmembers who tap Pay, how many finish paying</h2>
+          <p class="src-note" id="src-note">Simulated, not American Express data.</p>
+          <div class="controls">
+            <div><label class="lbl" for="seg">Cardmembers</label><select id="seg"></select></div>
+            <div><label class="lbl" for="res">Share of the removed steps' loss that stays: <span id="res-v"></span></label><input type="range" id="res" min="0" max="100" step="5"></div>
+            <div><label class="lbl" for="fee">Late fee per bill (assumed): <span id="fee-v"></span></label><input type="range" id="fee" min="0" max="1500" step="50"></div>
+            <div><label class="lbl" for="cost">Cost per support contact (assumed): <span id="cost-v"></span></label><input type="range" id="cost" min="0" max="500" step="10"></div>
+          </div>
+          <div class="stats" id="stats"></div>
+          <div class="compare" id="compare"></div>
+        </div>
       </div>
-      <div class="compare">
-        <span>Today</span><div class="track"><div class="fill" id="bar-today" style="background:var(--muted-bar)"></div></div><span class="num" id="n-today"></span>
-        <span>Pay in app</span><div class="track"><div class="fill" id="bar-new" style="background:var(--dark-bar)"></div></div><span class="num" id="n-new"></span>
+      <div class="panel">
+        <div class="panel-bar">Where payers drop today <span>internal</span></div>
+        <div class="panel-body">
+          <div class="tablewrap"><table aria-label="Today's funnel per 1,000 attempts">
+            <thead><tr><th>Step today</th><th class="n">Still here</th><th class="n">Lost here</th></tr></thead>
+            <tbody id="funnel"></tbody>
+          </table></div>
+          <p class="muted" style="margin:10px 0 0" id="guard"></p>
+        </div>
       </div>
-      <div class="kpis">
-        <div class="kpi"><b id="k-lift"></b><span>Completion lift</span></div>
-        <div class="kpi"><b id="k-late"></b><span>Late bills avoided per 1,000</span></div>
-        <div class="kpi"><b id="k-contacts"></b><span>Support contacts avoided per 1,000</span></div>
-        <div class="kpi"><b id="k-rs"></b><span>Saved per 1,000 payers</span></div>
+      <div class="panel">
+        <div class="panel-bar">Check the numbers <span>source</span></div>
+        <div class="panel-body verify">
+          <p>American Express's real payment data is not public, so the payment attempts are simulated. These SQL queries count them.</p>
+          <ul>
+            <li><a href="https://github.com/Aditya2705gupta/american-express-let-cardmembers-pay-their-amex-bill-in-t/blob/main/sql/queries.sql#L5-L18" target="_blank" rel="noopener">Step funnel SQL</a> (how many attempts reach each step)</li>
+            <li><a href="https://github.com/Aditya2705gupta/american-express-let-cardmembers-pay-their-amex-bill-in-t/blob/main/sql/queries.sql#L20-L36" target="_blank" rel="noopener">Drop-off by device SQL</a> (Android and iOS)</li>
+            <li><a href="https://github.com/Aditya2705gupta/american-express-let-cardmembers-pay-their-amex-bill-in-t/blob/main/sql/queries.sql#L98-L115" target="_blank" rel="noopener">Support contacts SQL</a> (per 1,000 attempts)</li>
+            <li><a href="https://github.com/Aditya2705gupta/american-express-let-cardmembers-pay-their-amex-bill-in-t/blob/main/sql/queries.sql#L117-L124" target="_blank" rel="noopener">Late bills SQL</a> (running total by cycle)</li>
+            <li><a href="https://github.com/Aditya2705gupta/american-express-let-cardmembers-pay-their-amex-bill-in-t/blob/main/data/pay_attempts.csv" target="_blank" rel="noopener">pay_attempts.csv</a> (every sample attempt) and <a href="https://github.com/Aditya2705gupta/american-express-let-cardmembers-pay-their-amex-bill-in-t/blob/main/data/flow_steps.csv" target="_blank" rel="noopener">flow_steps.csv</a> (which steps the fix removes)</li>
+          </ul>
+        </div>
       </div>
-      <table aria-label="Today's funnel per 1,000 attempts">
-        <thead><tr><th>Step today</th><th class="r">Still here</th><th class="r">Lost here</th></tr></thead>
-        <tbody id="funnel"></tbody>
-      </table>
-      <p class="guard" id="guard"></p>
     </section>
   </main>
-  <footer>Independent prototype built for American Express by Aditya Gupta. Not affiliated with American Express. Synthetic data: no real cardmembers or real figures.</footer>
+  <footer>Independent prototype by Aditya Gupta. Not affiliated with American Express. The logo and colours belong to American Express and are used only to illustrate the idea; the screens are mock-ups. Synthetic data: no real cardmembers or figures.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
     <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Pay the card bill inside the app</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
   <script>
-    const intro = document.getElementById("intro");
-    fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
-      const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
-      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
-    }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
-
     const $ = (id) => document.getElementById(id);
     const fmt = (n) => Math.round(n).toLocaleString("en-IN");
     const rs = (n) => "₹" + fmt(n);
-    let D, flow = "today", step = 0;
+
+    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
+    const intro = $("intro");
+    fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
+      const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
+      $("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
+      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+    }).catch(() => {});
+    $("about").onclick = () => intro.showModal();
+
+    let D, mode = "new", step = 0, paid = null;
 
     // Same formula as lift() in analysis.py: removed steps keep only `residual` of their loss.
     function lift(c, residual) {
@@ -153,92 +310,113 @@
       const fresh = (1 - residual * (1 - removed)) * conv(6) * conv(7);
       return { today, fresh, liftPp: 100 * (fresh - today) };
     }
+    const seg = () => D.segments[$("seg").value];
+    const res = () => $("res").value / 100;
 
-    function recompute() {
-      const c = D.segments[$("seg").value], residual = $("res").value / 100;
-      $("res-out").textContent = $("res").value + "%";
-      const r = lift(c, residual);
-      const moved = r.liftPp / 100 * 1000;
-      const late = moved * D.effects.late_gap, contacts = moved * D.effects.contact_gap;
-      $("bar-today").style.width = (100 * r.today) + "%";
-      $("bar-new").style.width = (100 * r.fresh) + "%";
-      $("n-today").textContent = Math.round(1000 * r.today);
-      $("n-new").textContent = Math.round(1000 * r.fresh);
-      $("k-lift").textContent = (r.liftPp >= 0 ? "+" : "") + r.liftPp.toFixed(1) + " pp";
-      $("k-late").textContent = Math.round(late);
-      $("k-contacts").textContent = Math.round(contacts);
-      $("k-rs").textContent = rs(late * +$("fee").value + contacts * +$("cost").value);
-      $("funnel").innerHTML = c.map((n, i) => {
-        const removed = D.removed.includes(i + 1);
-        return `<tr class="${removed ? "removed" : ""}"><td>${D.steps[i]}${removed ? '<span class="tag">removed</span>' : ""}</td>` +
-          `<td class="r">${fmt(1000 * n / c[0])}</td><td class="r">${i ? Math.round(1000 * (c[i - 1] - n) / c[0]) : ""}</td></tr>`;
-      }).join("");
-      renderScreen();
-    }
-
-    // The two journeys. `at` = the funnel step a cardmember has reached on this screen (today's flow).
+    // ---- Customer view: the phone. Today's flow is 7 screens (`at` = funnel step reached); the fix is 2. ----
     function screens() {
       const b = D.sample_bill, due = new Date(b.due_date).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
       const card = "ending " + String(b.cardmember_id).padStart(5, "0");
-      const payBtn = (label) => `<div class="spacer"></div><button class="btn btn-pay" data-next>${label}</button>`;
-      const next = (label) => `<div class="spacer"></div><button class="btn" data-next style="width:100%;padding:12px">${label}</button>`;
+      const web = "web page, outside the app";
       return {
         today: [
-          { at: 1, html: `<h3>Your bill</h3><p class="sub">${b.card_product}</p><div class="amount">${rs(b.amount_due)}</div><p class="sub">Due ${due}</p>${next("Pay bill")}` },
-          { at: 2, url: "web page, outside the app", html: `<h3>Opening the payment page</h3><p class="sub">You leave the app. The page loads in a browser.</p>${next("Continue")}` },
-          { at: 3, url: "web page, outside the app", html: `<h3>Log in again</h3><label>User ID<input class="field" autocomplete="off"></label><label>Password<input class="field" type="password" autocomplete="off"></label><label>One-time password<input class="field" inputmode="numeric" autocomplete="off"></label>${next("Log in")}` },
-          { at: 4, url: "web page, outside the app", html: `<h3>Enter your card number</h3><label>15-digit card number<input class="field" inputmode="numeric" placeholder="Type all 15 digits" autocomplete="off"></label><p class="sub">The app does not show the full number, so you need the physical card.</p>${next("Continue")}` },
-          { at: 5, url: "web page, outside the app", html: `<h3>Enter amount</h3><label>Amount (₹)<input class="field" inputmode="numeric" autocomplete="off"></label>${next("Continue")}` },
-          { at: 6, url: "web page, outside the app", html: `<h3>Review and submit</h3><p class="sub">Card ${card}</p>${next("Submit payment")}` },
-          { at: 7, url: "web page, outside the app", html: `<h3>Payment submitted</h3><p class="sub">It may take time to show in the app. No status is shown here.</p>` },
+          { at: 1, btn: "Pay bill", html: `<h3>Your bill</h3><p class="sub">${b.card_product}</p><div class="amount">${rs(b.amount_due)}</div><p class="sub">Due ${due}</p>` },
+          { at: 2, url: web, btn: "Continue", html: `<h3>Opening the payment page</h3><p class="sub">You leave the app. The page loads in a browser.</p>` },
+          { at: 3, url: web, btn: "Log in", html: `<h3>Log in again</h3><div class="fake"><small>User ID</small>Type it again</div><div class="fake"><small>Password</small>••••••••</div><div class="fake"><small>One-time password</small>Wait for the SMS</div>` },
+          { at: 4, url: web, btn: "Continue", html: `<h3>Enter your card number</h3><div class="fake"><small>15-digit card number</small>Type all 15 digits</div><p class="sub">The app never shows the full number, so you need the physical card.</p>` },
+          { at: 5, url: web, btn: "Continue", html: `<h3>Enter amount</h3><div class="fake"><small>Amount (₹)</small>Type the amount</div>` },
+          { at: 6, url: web, btn: "Submit payment", html: `<h3>Review and submit</h3><p class="sub">Card ${card}</p><div class="amount">${rs(b.amount_due)}</div>` },
+          { at: 7, url: web, html: `<h3>Payment submitted</h3><p class="sub">It may take a while to show in the app. No status here, so some people pay twice.</p>` },
         ],
         new: [
           { html: `<h3>Pay your bill</h3><p class="sub">${b.card_product}, card ${card}</p>
-            <div class="choice"><input type="radio" name="amt" id="a1" checked><label for="a1" style="color:var(--text);font-size:14px">Total due</label><span>${rs(b.amount_due)}</span></div>
-            <div class="choice"><input type="radio" name="amt" id="a2"><label for="a2" style="color:var(--text);font-size:14px">Minimum due</label><span>${rs(b.min_due)}</span></div>
-            <p class="sub">Due ${due}. Paid from your saved bank account.</p>${payBtn("Pay " + rs(b.amount_due))}` },
-          { html: `<h3>Payment received</h3><div class="amount" id="paid-amt"></div><div class="status">
+            <label class="choice"><input type="radio" name="amt" value="${b.amount_due}" checked>Total due<b>${rs(b.amount_due)}</b></label>
+            <label class="choice"><input type="radio" name="amt" value="${b.min_due}">Minimum due<b>${rs(b.min_due)}</b></label>
+            <p class="sub">Due ${due}. Paid from your saved bank account.</p>`, btn: "pay" },
+          { html: `<div class="okbox"><b>Payment received</b></div><div class="amount">${rs(paid || b.amount_due)}</div><div class="status">
             <div><span class="dot done"></span>Received by us</div><div><span class="dot wait"></span>Posting to your card</div><div><span class="dot"></span>Shows in your balance</div></div>
             <p class="sub">You do not need to pay again. We will notify you when it posts.</p>` },
         ],
       };
     }
 
-    function renderScreen() {
-      const list = screens()[flow], s = list[step];
-      $("screen").innerHTML = (s.url ? `<div class="url">${s.url}</div>` : "") + s.html;
-      $("bar-left").textContent = s.url ? "Browser" : "Card app";
-      $("step-no").textContent = `Tap ${step + 1} of ${list.length}`;
-      const c = D.segments[$("seg").value];
-      if (flow === "today") {
-        const here = Math.round(1000 * c[s.at - 1] / c[0]);
-        $("meter").innerHTML = `${fmt(here)} of 1,000 reach this step today<div class="meter-track"><div class="meter-fill" style="width:${here / 10}%"></div></div>`;
-      } else {
-        const r = lift(c, $("res").value / 100);
-        const here = step === 0 ? 1000 : Math.round(1000 * r.fresh);
-        $("meter").innerHTML = `${fmt(here)} of 1,000 reach this step (estimate)<div class="meter-track"><div class="meter-fill" style="width:${here / 10}%"></div></div>`;
+    function render() {
+      const list = screens()[mode], s = list[step], c = seg();
+      $("urlbar").innerHTML = s.url ? `<div class="url">${s.url}</div>` : "";
+      $("bar-right").textContent = s.url ? "Browser" : "Card app";
+      let html = s.html, tip, reach;
+      if (s.btn) {
+        const label = s.btn === "pay" ? "Pay " + rs(+document.querySelector('input[name="amt"]:checked')?.value || D.sample_bill.amount_due) : s.btn;
+        html += `<div class="spacer"></div><button class="btn btn-accent wide pulse" id="next">${label}</button>`;
       }
-      const btn = $("screen").querySelector("[data-next]");
-      if (btn) btn.onclick = () => { step++; renderScreen(); };
-      document.querySelectorAll('input[name="amt"]').forEach((r) => r.onchange = () => {
-        $("screen").querySelector(".btn-pay").textContent = "Pay " + rs(r.id === "a1" ? D.sample_bill.amount_due : D.sample_bill.min_due);
-      });
-      if (flow === "new" && step === 1) $("paid-amt").textContent = rs(window.paidAmount || D.sample_bill.amount_due);
+      $("screen").innerHTML = html;
+      if (mode === "today") {
+        reach = 1000 * c[s.at - 1] / c[0];
+        tip = s.btn ? `Tap the blue "${s.btn}" button on the phone (step ${step + 1} of ${list.length}).`
+          : `Only ${fmt(reach)} of 1,000 get here today. Switch to "Pay in app" above to compare.`;
+        $("meter").innerHTML = `<b>${fmt(reach)}</b> of 1,000 cardmembers reach this screen today`;
+      } else {
+        reach = step === 0 ? 1000 : 1000 * lift(c, res()).fresh;
+        tip = step === 0 ? `Pick total or minimum, then tap the blue "Pay" button on the phone.`
+          : `Done in one screen. Switch to "Today's app" above to see the 6 screens it replaces.`;
+        $("meter").innerHTML = `<b>${fmt(reach)}</b> of 1,000 cardmembers reach this screen (estimate)`;
+      }
+      $("howto-text").textContent = tip;
+      document.querySelectorAll('input[name="amt"]').forEach((r) => (r.onchange = () => ($("next").textContent = "Pay " + rs(+r.value))));
+      const nb = $("next");
+      if (nb) nb.onclick = () => {
+        if (mode === "new") paid = +document.querySelector('input[name="amt"]:checked').value;
+        step++; render();
+      };
+    }
+    document.querySelectorAll('input[name="mode"]').forEach((r) => (r.onchange = () => { mode = r.value; step = 0; paid = null; render(); }));
+    $("restart").onclick = () => { step = 0; paid = null; render(); };
+
+    // ---- Team view: the funnel and the lift, recomputed from data.json for the chosen cardmembers. ----
+    function recompute() {
+      const c = seg(), r = lift(c, res());
+      $("res-v").textContent = $("res").value + "%";
+      $("fee-v").textContent = rs($("fee").value);
+      $("cost-v").textContent = rs($("cost").value);
+      const moved = r.liftPp / 100 * 1000, late = moved * D.effects.late_gap, contacts = moved * D.effects.contact_gap;
+      const stat = (v, t) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`;
+      $("stats").innerHTML = stat((r.liftPp >= 0 ? "+" : "") + r.liftPp.toFixed(1) + " pp", `finish paying: ${(100 * r.today).toFixed(1)}% today, ${(100 * r.fresh).toFixed(1)}% in app`)
+        + stat(fmt(late), "late bills avoided per 1,000 who tap Pay")
+        + stat(fmt(contacts), "support contacts avoided per 1,000")
+        + stat(rs(late * $("fee").value + contacts * $("cost").value), "saved per 1,000 who tap Pay");
+      const bar = (label, v, cls) => `<div class="row"><span>${label}</span><div class="track"><div class="fill ${cls}" style="width:${100 * v}%"></div></div><span class="num">${fmt(1000 * v)}</span></div>`;
+      $("compare").innerHTML = bar("Today: web redirect", r.today, "") + bar("Pay in app (estimate)", r.fresh, "ok");
+      $("funnel").innerHTML = c.map((n, i) => {
+        const removed = D.removed.includes(i + 1);
+        return `<tr class="${removed ? "removed" : ""}"><td>${D.steps[i]}${removed ? '<span class="tag">removed by the fix</span>' : ""}</td>` +
+          `<td class="n">${fmt(1000 * n / c[0])}</td><td class="n">${i ? fmt(1000 * (c[i - 1] - n) / c[0]) : ""}</td></tr>`;
+      }).join("");
+      const all = lift(D.segments["All cardmembers"], res());
+      $("flow-lost").textContent = `${Math.round(10 * (1 - all.today))} in 10 never finish`;
+      $("flow-won").textContent = `Paid, with a status (est. ${(100 * all.fresh).toFixed(0)}% finish)`;
+      render();
     }
 
-    $("screen").addEventListener("click", (e) => {
-      if (e.target.matches(".btn-pay")) window.paidAmount = $("a2")?.checked ? D.sample_bill.min_due : D.sample_bill.amount_due;
-    }, true);
-
-    function setFlow(f) {
-      flow = f; step = 0;
-      $("t-today").setAttribute("aria-pressed", f === "today");
-      $("t-new").setAttribute("aria-pressed", f === "new");
-      renderScreen();
+    // ---- One switch between the customer and the American Express team view; customer is the default. ----
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Change the cardmembers or the assumptions: every number recomputes." : "Pay the bill inside the phone.";
     }
-    $("t-today").onclick = () => setFlow("today");
-    $("t-new").onclick = () => setFlow("new");
-    $("restart").onclick = () => setFlow(flow);
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+
+    // ---- Dark theme switch, remembered per browser; dark by default. ----
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
 
     fetch("data.json").then((r) => r.json()).then((d) => {
       D = d;
@@ -247,8 +425,11 @@
       $("fee").value = d.defaults.late_fee;
       $("cost").value = d.defaults.contact_cost;
       ["seg", "res", "fee", "cost"].forEach((id) => $(id).addEventListener("input", recompute));
-      $("guard").textContent = `Guardrail: duplicate payments were ${d.duplicates_per_1000.slow_posting} per 1,000 on 12-16 Nov, when payments were slow to reflect, vs ${d.duplicates_per_1000.other_days} on other days. ` +
-        `A/B test: ${d.ab.per_arm.toLocaleString("en-IN")} attempts per arm to detect a ${d.ab.mde_pp} pp lift.`;
+      $("src-note").textContent = `Simulated, not American Express data: ${fmt(d.segments["All cardmembers"][0])} sample attempts to pay a bill, ` +
+        `with drop-off shaped by Play Store reviews. The step rates, the late fee and the contact cost are my assumptions.`;
+      $("guard").textContent = `Guardrail: duplicate payments were ${d.duplicates_per_1000.slow_posting} per 1,000 on days when payments were slow to post, ` +
+        `vs ${d.duplicates_per_1000.other_days} on other days, so the fix shows a posting status. ` +
+        `A/B test: ${d.ab.per_arm.toLocaleString("en-IN")} attempts per arm to detect a ${d.ab.mde_pp} pp lift (about ${d.ab.days} days).`;
       recompute();
     });
   </script>
