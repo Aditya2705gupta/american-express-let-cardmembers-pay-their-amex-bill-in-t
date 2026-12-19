@@ -15,6 +15,6 @@
     "problem": "Paying the card bill in the app opens a web page, asks you to log in again and to type the full card number.",
     "evidence": "About half of a sample of recent Play Store reviews for the Amex India app complain about this payment redirect.",
     "solution": "A clickable mock of a one-screen in-app pay flow, next to a funnel sizing of how many payers each step loses (synthetic data).",
-    "tryFirst": "Tap the blue Pay button on the phone, then switch to Today's app and tap through the 7 screens it replaces. Flip the switch to the American Express team view to change the cardmembers and assumptions."
+    "tryFirst": "Tap \"Guide me\" at the top for a step-by-step tour. Or: tap the blue Pay button on the phone, then switch to Today's app and tap through the 7 screens it replaces. Flip the switch to the American Express team view to change the cardmembers and assumptions."
   }
 }

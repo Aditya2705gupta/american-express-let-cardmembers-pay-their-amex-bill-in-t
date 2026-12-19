@@ -184,6 +184,7 @@
     <h1>More cardmembers finish paying their bill when payment stays inside the app</h1>
     <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
     <button class="btn" id="about">About</button>
+    <button class="btn btn-accent" id="g-start">Guide me</button>
   </header>
 
   <section class="story" aria-label="The problem and the fix">
@@ -431,6 +432,23 @@
         `vs ${d.duplicates_per_1000.other_days} on other days, so the fix shows a posting status. ` +
         `A/B test: ${d.ab.per_arm.toLocaleString("en-IN")} attempts per arm to detect a ${d.ab.mde_pp} pp lift (about ${d.ab.days} days).`;
       recompute();
+    });
+  </script>
+  <script src="guide.js"></script>
+  <script>
+    // Step-by-step guide ("Prototype page layout" item 8): rings the next thing to tap.
+    const seg0 = () => $("seg").selectedIndex;
+    let segStart = 0;
+    Guide.init({
+      reset: () => { showView("cust"); $("m-new").checked = true; mode = "new"; step = 0; paid = null; render(); segStart = seg0(); },
+      steps: [
+        { el: "#next", text: "Tap the blue \"Pay\" button in the phone", why: "With the fix, the bill is paid on one screen inside the app, from the saved bank account.", done: () => mode === "new" && step >= 1 },
+        { el: "label[for=m-today]", text: "Now tap \"Today's app\" to compare", why: "The same bill, paid the way the app works today.", done: () => mode === "today" },
+        { el: "#next", text: "Tap the blue button through today's flow", why: "A web page, a second login and the 15-digit card number. Watch how many cardmembers are still here.", done: () => mode === "today" && step >= 6, count: () => `${step} of 6 taps` },
+        { el: "#viewtoggle", text: "Flip this switch to the American Express team view", why: "The numbers behind the idea.", done: () => !$("team").hidden },
+        { el: "#seg", text: "Pick another group of cardmembers", why: "The funnel and the lift recompute for that group.", done: () => seg0() !== segStart },
+        { el: ".verify", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
     });
   </script>
 </body>
